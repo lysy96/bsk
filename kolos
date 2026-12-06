@@ -83,6 +83,11 @@ hashcat -m 1700 -a 3 h5.txt ?d?d?d?d?d?d
 hashcat -m 1700 -a 3 h5.txt --show
 curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie5=784510"
 ```
+Algorytm	Długość hex	-m w hashcat
+MD5	32	0
+SHA-1	40	100
+SHA-256	64	1400
+SHA-512	128	1700
 
 **Wynik:** `PIN = 784510`
 
