@@ -8,7 +8,7 @@ Skrócony przegląd zadań z kolokwium (BSK), zgodny z oficjalną ściągą Open
 ## Zad. 1 — SHA512 + Base64
 
 ```bash
-echo -n "compliance" | sha512sum | base64 -w0 > zad1.txt
+echo -n "compliance" | sha512sum | awk '{print $1}' | base64 -w0 > zad1.txt
 curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie1=@zad1.txt"
 ```
 
