@@ -1,0 +1,29 @@
+Kompendium – Zadania (skrót, wg oficjalnej ściągi)
+Zad. 1 — SHA512 + Base64
+echo -n "compliance" | sha512sum | awk '{print $1}' | base64 -w0 > zad1.txt
+curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie1=@zad1.txt"
+Wynik: ZDllMWI3Y2FmZDFlMzUzNWEzYWU2YjQyNWM2MDMxYmU2OThkYzY3MjNjZjU2ZjU2NTQ2NDExZGM0Y2FhYjIyZDQzMzczNDNiZjA4YjdlZjgxN2JlOTAxY2YzYTg4YzY5YWE2YmQ4N2I5NTU1NzU0ZTlkYzExYmE1Nzk1OTg1NTEK (dokładnie wg ściągi, sekcja 1 — bez ręcznego tr -d '\n')
+Zad. 2 — Klucz EC secp256k1
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:secp256k1 -out priv2.pem
+openssl pkey -in priv2.pem -pubout -out pub2.pem
+curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie2=@pub2.pem"
+Wynik: plik pub2.pem (zależny od wygenerowanej pary)
+Zad. 3 — RSA OAEP
+openssl pkeyutl -encrypt -inkey pub.pem -pubin -in slowo3.txt -pkeyopt rsa_padding_mode:oaep -out zad3.enc
+base64 -w0 zad3.enc > zad3.txt
+curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie3=@zad3.txt"
+Wynik: plik zad3.txt (zależny od klucza/słowa z serwera)
+Zad. 4 — AES-256-ECB
+openssl enc -aes-256-ecb -K "$(cat klucz.txt)" -a -in slowo4.txt > zad4.txt
+curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie4=@zad4.txt"
+Wynik: plik zad4.txt (klucz hex 64 znaki = 32 B; zależny od danych z serwera)
+Zad. 5 — Łamanie SHA512 (PIN)
+echo -n "413c76150525f4ee59d2fb31e69a341de0c20f1a7845ab4c96ed79bc71fb58900b757877ed01c0c981bf6a139725031fc6931a7ddd806b47fea680210f22ede4" > h5.txt
+hashcat -m 1700 -a 3 h5.txt ?d?d?d?d?d?d
+hashcat -m 1700 -a 3 h5.txt --show
+curl -X POST "$SERVER/zadanie" -F "id=$ID" -F "zadanie5=784510"
+Wynik: PIN = 784510
+Zad. 6 — GPG (clearsign)
+gpg --import klucz.key
+gpg --output odzyskany.txt --decrypt wiadomosc_clearsigned.asc
+cat odzyskany.txt
